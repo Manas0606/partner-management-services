@@ -12,19 +12,18 @@
 -- ------------------------------------------------------------------------------------------
 -- object: pms.device_detail | type: TABLE --
 -- DROP TABLE IF EXISTS pms.device_detail_sbi CASCADE;
-CREATE TABLE pms.device_detail_sbi(
-	dprovider_id character varying(36) NOT NULL,
-	partner_org_name character varying(128),
-	device_detail_id character varying(36) NOT NULL,
-	sbi_id character varying(36) NOT NULL,
-	is_active boolean NOT NULL,
-	cr_by character varying(256) NOT NULL,
-	cr_dtimes timestamp NOT NULL,
-	upd_by character varying(256),
-	upd_dtimes timestamp,
-	is_deleted boolean DEFAULT FALSE,
-	del_dtimes timestamp
-
+CREATE TABLE "pms"."device_detail_sbi"(
+	"dprovider_id" VARCHAR2(36 CHAR) NOT NULL,
+	"partner_org_name" VARCHAR2(128 CHAR),
+	"device_detail_id" VARCHAR2(36 CHAR) NOT NULL,
+	"sbi_id" VARCHAR2(36 CHAR) NOT NULL,
+	"is_active" BOOLEAN NOT NULL,
+	"cr_by" VARCHAR2(256 CHAR) NOT NULL,
+	"cr_dtimes" TIMESTAMP(6) NOT NULL,
+	"upd_by" VARCHAR2(256 CHAR),
+	"upd_dtimes" TIMESTAMP(6),
+	"is_deleted" BOOLEAN DEFAULT FALSE,
+	"del_dtimes" TIMESTAMP(6)
 );
 -- ddl-end --
 

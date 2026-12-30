@@ -1,13 +1,28 @@
-CREATE DATABASE mosip_pms 
-	ENCODING = 'UTF8' 
-	TABLESPACE = pg_default 
-	OWNER = postgres;
-
-COMMENT ON DATABASE mosip_pms IS 'PMS related entities and its data is stored in this database';
-
-\c mosip_pms 
-
-DROP SCHEMA IF EXISTS pms CASCADE;
-CREATE SCHEMA pms;
-ALTER SCHEMA pms OWNER TO postgres;
-ALTER DATABASE mosip_pms SET search_path TO pms,pg_catalog,public;
+-- Run as SYSTEM in the target PDB (Oracle users own schemas).
+SET DEFINE ON
+SET VERIFY OFF
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+DECLARE
+  existing_user NUMBER;
+BEGIN
+  IF SYS_CONTEXT('USERENV','CON_NAME') = 'CDB$ROOT'
+      OR SYS_CONTEXT('USERENV','SESSION_USER') <> 'SYSTEM' THEN
+    RAISE_APPLICATION_ERROR(-20001,'Connect as SYSTEM in the target PDB.');
+  END IF;
+  -- PostgreSQL created mosip_pms with UTF8 encoding; require the equivalent PDB character set.
+  SELECT COUNT(*) INTO existing_user FROM nls_database_parameters
+    WHERE parameter = 'NLS_CHARACTERSET' AND value = 'AL32UTF8';
+  IF existing_user <> 1 THEN
+    RAISE_APPLICATION_ERROR(-20002,'AL32UTF8 database character set required.');
+  END IF;
+  SELECT COUNT(*) INTO existing_user FROM all_users
+    WHERE UPPER(username) IN ('PMS', 'PMSUSER');
+  IF existing_user <> 0 THEN
+    RAISE_APPLICATION_ERROR(-20003,'Existing pms/pmsuser detected; no user dropped or recreated.');
+  END IF;
+END;
+/
+ACCEPT owner_password CHAR PROMPT 'Enter password for pms: ' HIDE
+CREATE USER "pms" IDENTIFIED BY "&owner_password" DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP QUOTA UNLIMITED ON USERS;
+UNDEFINE owner_password
+GRANT CREATE SESSION, CREATE TABLE TO "pms";
