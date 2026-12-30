@@ -2,7 +2,7 @@
 CREATE TABLE "pms"."user_details"(
     "id" VARCHAR2(36 CHAR) NOT NULL,
     "user_id" VARCHAR2(64 CHAR) NOT NULL,
-    "consent_given" VARCHAR2(36 CHAR) NOT NULL DEFAULT 'NO',
+    "consent_given" VARCHAR2(36 CHAR) DEFAULT 'NO' NOT NULL,
     "consent_given_dtimes" TIMESTAMP(6) NOT NULL,
     "cr_dtimes" TIMESTAMP(6) NOT NULL,
     "cr_by" VARCHAR2(64 CHAR) NOT NULL,
